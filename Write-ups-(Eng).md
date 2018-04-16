@@ -27,12 +27,12 @@ To patch this vulnerability you should add permission to check the GetMessageByI
 ### Vulnerabilities
 
 #### Negative radius
-You could open a websocket connection with negative radius, which provides you to bypass limits of "view" [Code](https://github.com/HackerDom/ructf-2018/blob/master/services/Hologram/Hologram/Ws/WsServer.cs#L178)  
+You could open a websocket connection with negative radius, which provides you to bypass limits of "view" [WsServer.cs#L178](https://github.com/HackerDom/ructf-2018/blob/master/services/Hologram/Hologram/Ws/WsServer.cs#L178)  
 `ws://10.60.27.1:5000/ws/holograms?x=0&y=0&z=0&rad=-100000000`
 
 #### Query string Parsing
 Query() methods provided query string parsing into the List<(string key, string value)>, so it can store same (key - value) pairs.
-So, [this](https://github.com/HackerDom/ructf-2018/blob/master/services/Hologram/Hologram/Ws/WsServer.cs#L142) check was a bit incomplete, so you could send same keys twice, but only first will be checked correctly. So, only the last kv pair, which is met in kv List, will be used after using custom ToDictionary() method.
+So, [WsServer.cs#L142](https://github.com/HackerDom/ructf-2018/blob/master/services/Hologram/Hologram/Ws/WsServer.cs#L142) check was a bit incomplete, so you could send same keys twice, but only first will be checked correctly. So, only the last kv pair, which is met in kv List, will be used after using custom ToDictionary() method.
 `ws://10.60.27.1:5000/ws/holograms?x=0&y=0&z=0&rad=1&rad=100000000`
 
 ### Defence
@@ -43,18 +43,19 @@ The easiest way - create a proxy server, which is filtering incorrect query-stri
 - Python 3
 - DOM Based XSS in a web server, written with in-page javascript execution.
 
-##### Syntax and logical mistakes
+### Syntax and logical mistakes
 Because of wrong comparing and setting in javascript-file `static/js/frontend.js:106-118` when creating an article we can assign any value with prefix `'Current title:'` to the object with id=`mid-text` (in navigation bar). And it will be built into the html-page.
-##### Attack
+#### Attack
 Using logical bug we can inject a html tag `<script>...</script>`. Possible way do it is using markdown syntax for create link inside an article. Doing requests to the other hosts is forbidden by CORS policy. It means, that we must do request to the out host. For example, we can write script, which build and submit html-form with a private suggestion to ourself with any information from the page (cookies in this case). All markdown text generates into html with some escaping, but it overcomes with adding javascript variables.
 
-##### Defense
+### Defense
 Just fix the logical bug.
 
 
 ## Nodbrary
 
-NodeJS storage with MongoDB
+- NodeJS 
+- storage with MongoDB
 
 ___________________
 **Attack** 
