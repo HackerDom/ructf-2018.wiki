@@ -55,7 +55,8 @@ Just fix the logical bug.
 ## Nodbrary
 
 - NodeJS 
-- storage with MongoDB
+- MongoDB
+- Elliptical curves
 
 ___________________
 **Attack** 
@@ -88,7 +89,10 @@ priv_key = (s3*k - m3) * inverse_mod(r, n) % n
 
 ## Ribbons
 
-Service for maintaining and reading channels. There are HTTP API server written in C + JS single-page client.
+- C, HTTP API
+- JS single-page client.
+
+Service for maintaining and reading channels.
 
 ### Description
 ### API
