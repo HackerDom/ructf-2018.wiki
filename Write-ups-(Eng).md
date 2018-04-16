@@ -62,7 +62,7 @@ ___________________
 **Attack** 
 <br> We know our `EC(a, b, p, G, n)` and two points on it:
 <br> `G` - base point of `EC`
-<br> `P` - user’s public key (You can find it before “Librarian's note:” at “Visits journal” page
+<br> `P` - user’s public key (You can find it before “Librarian's note:” at “Visits journal” page)
 <br><br>`P = nG`, where `n` is user’s _private key_ (or password for service).
 <br>Our `EC` has very small `p` value. It means that we can try _discrete logarithm_ to solve. 
 
