@@ -8,7 +8,7 @@ Thinkirer is a simple messanger service. Users can write messages to each others
 ### Forward message
 The service has ability to forward one message to another user. To do this you should add ```MsgForward msg_forward = 6;``` field to a message and specify a forwarded message id and timestamp.
 
-Look at the [GetMessageById](https://github.com/HackerDom/ructf-2018/blob/master/services/thinkerer/thinkerer/thinkerer_stor.cc#L67) function to how the service finds the forwarded message. You can see there, there is no message permission checks: you can forward any message you like, you should only know its id and timestamp.
+Look at the [GetMessageById](https://github.com/HackerDom/ructf-2018/blob/master/services/thinkerer/thinkerer/thinkerer_stor.cc#L67) function to how the service finds the forwarded message. You can see there, there is no message permission checks: you can forward any message you like, you should only know its id and timestamp.  
 
 [Message id is the number thats incremented by one with each message](https://github.com/HackerDom/ructf-2018/blob/master/services/thinkerer/thinkerer/thinkerer_stor.cc#L50). So, to get a valid message ids, you can send a message to yourself and see its id (and decrement it). 
 
@@ -84,3 +84,63 @@ priv_key = (s3*k - m3) * inverse_mod(r, n) % n
 **Defense**
 <br>a) remove **constant** `k` from curve initialisation. 
 <br>b) generate **random** `k` for each sign (not only when it is undefined).
+
+
+## Ribbons
+
+Service for maintaining and reading channels. There are HTTP API server written in C + JS single-page client.
+
+### Description
+### API
+    
+The API consists of the following methods, every of which have corresponding route:
+  - `Add channel (name, password) -> channel_id`
+  - `Add post (channel_id, password, text)`
+  - `Get channel key (channel_id, password) -> key`
+  - `Change channel password (channel_id, password, new_password)`
+  - `View channel posts (channel_id) -> (channel_name, <EncryptedPost>[])`
+
+### Server logic
+The main data structure in the server is `struct Channel`, which is defined in [types.h]() as
+```c
+struct Channel {
+    int id;
+    char name[20];
+    char password[16];
+    char *key;
+    struct Post *posts;
+};
+```
+When user creates new channel, `key` sets to buffer of 128 random bytes. These bytes used to encrypt every `Post` stored in the channel. Anyone can read collection of encrypted posts in the channel using `view` method. But only user who knows channel password can obtain the key and provide it to readers. Channels stored on the disk in separate files, and there are a cache of 200 last used channels in the memory.
+
+### Vulnerability
+
+There is a buffer overflow in `change_password` method:
+```
+void change_password(struct Channel *channel, char *new_password) {
+    memset(channel->password, 0, sizeof(channel->password));
+    memcpy(channel->password, new_password, strlen(new_password));
+    save_channel(channel);
+}
+```
+any data after `channel->password` can be overwritten if user provides `new_password` of length more than 16 bytes. When processing HTTP request server uses 20-bytes buffer for `new_password` field in `struct Request`:
+```c
+struct Request {
+    const char *method;
+    const char *url;
+    int channel_id;
+    char name[20];
+    char password[20];
+    char new_password[20];
+    char text[1000];
+};
+```
+so only lowest 4-byte of key can be affected by overflow.
+
+### Attack
+
+You can create new channel and override lower bytes of `key` pointer using `change_password`. All channels from the cache and their keys are stored in dynamic-allocated memory. So getting the key leads to reading of some 128 bytes from heap near the original key. And after reading some amount of heap data you can obtain several `Channel` structs from the cache, containing their ids and passwords. This data is sufficient to obtain all posts from the channel. Reading any specific channel is possible if you previously hit this channel using any API method, so it was loaded into the cache.
+
+### Defence
+
+You could patch the service using one of several ways: for example, changing size of `request.new_password` to 16 in the server, or rewriting `change_password` using `strncpy`.
