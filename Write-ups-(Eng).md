@@ -38,8 +38,11 @@ So, [this](https://github.com/HackerDom/ructf-2018/blob/master/services/Hologram
 ### Defence
 The easiest way - create a proxy server, which is filtering incorrect query-strings and cutting negative "rad"s.
 
-# Eloquent
-There is a DOM Based XSS in a web server, written with in-page javascript execution.
+## Eloquent
+
+- Python 3
+- DOM Based XSS in a web server, written with in-page javascript execution.
+
 ##### Syntax and logical mistakes
 Because of wrong comparing and setting in javascript-file `static/js/frontend.js:106-118` when creating an article we can assign any value with prefix `'Current title:'` to the object with id=`mid-text` (in navigation bar). And it will be built into the html-page.
 ##### Attack
@@ -49,3 +52,34 @@ Using logical bug we can inject a html tag `<script>...</script>`. Possible way 
 Just fix the logical bug.
 
 
+## Nodbrary
+
+NodeJS storage with MongoDB
+
+___________________
+**Attack** 
+<br> We know our `EC(a, b, p, G, n)` and two points on it:
+<br> `G` - base point of `EC`
+<br> `P` - user’s public key (You can find it before “Librarian's note:” at “Visits journal” page
+<br><br>`P = nG`, where `n` is user’s _private key_ (or password for service).
+<br>Our `EC` has very small `p` value. It means that we can try _discrete logarithm_ to solve. 
+
+**Defense**
+<br>You need to use one of precompiled good curves.
+_________________________
+
+**Attack** 
+<br>There is an [vulnerability](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm#Signature_generation_algorithm) in ECDSA realisation. Using same `k` for signing, but need to use a random one each time.
+
+a) So you can take `(m1, m2)` and `(s1, s2)` from journal (are located at the end of each note). Compute `k`.
+<br>
+b) Use `r` (from your own signature. It is same for everyone), `s` and `m` from needed user’s note to compute his _private key_. 
+
+```py
+k = (m1 - m2) * inverse_mod(s1 - s2, n) % n
+priv_key = (s3*k - m3) * inverse_mod(r, n) % n
+```
+
+**Defense**
+<br>a) remove **constant** `k` from curve initialisation. 
+<br>b) generate **random** `k` for each sign (not only when it is undefined).
