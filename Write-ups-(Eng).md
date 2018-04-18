@@ -1,3 +1,11 @@
+# RuCTF 2018 Write ups
+
+[Thinkerer](#thinkerer)  
+[Hologram](#hologram)  
+[Eloquent](#eloquent)  
+[Nodbrary](#nodbrary)  
+[Ribbons](#ribbons)  
+
 ## Thinkerer  
 ● C++, [grpc](https://grpc.io/), protobuf  
 ● Internal file-based storage  
